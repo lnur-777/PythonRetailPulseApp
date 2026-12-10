@@ -1,0 +1,10 @@
+<targets>
+  <target><region>North</region><quarter>Q1</quarter><revenue_target>18000</revenue_target><margin_target>0.25</margin_target></target>
+  <target><region>North</region><quarter>Q2</quarter><revenue_target>19500</revenue_target><margin_target>0.27</margin_target></target>
+  <target><region>South</region><quarter>Q1</quarter><revenue_target>14500</revenue_target><margin_target>0.25</margin_target></target>
+  <target><region>South</region><quarter>Q2</quarter><revenue_target>16000</revenue_target><margin_target>0.27</margin_target></target>
+  <target><region>East</region><quarter>Q1</quarter><revenue_target>16000</revenue_target><margin_target>0.25</margin_target></target>
+  <target><region>East</region><quarter>Q2</quarter><revenue_target>17500</revenue_target><margin_target>0.27</margin_target></target>
+  <target><region>West</region><quarter>Q1</quarter><revenue_target>15000</revenue_target><margin_target>0.25</margin_target></target>
+  <target><region>West</region><quarter>Q2</quarter><revenue_target>16500</revenue_target><margin_target>0.27</margin_target></target>
+</targets>

@@ -1,0 +1,7 @@
+"return_id"|"order_id"|"reason"|"refund_amount"
+"RET-01"|"ORD-1002"|"Damaged box"|"85.50"
+"RET-02"|"ORD-1014"|"Wrong size | exchange requested"|"49.00"
+"RET-03"|"ORD-1025"|"Late delivery"|"120.00"
+"RET-04"|"ORD-2003"|"Defective item"|"210.75"
+"RET-05"|"ORD-2019"|"Customer changed mind"|"64.20"
+"RET-06"|"ORD-2031"|"Missing accessory"|"32.00"

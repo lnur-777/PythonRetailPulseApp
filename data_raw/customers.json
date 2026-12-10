@@ -1,0 +1,202 @@
+[
+  {
+    "customer_id": "CUST-001",
+    "name": "Customer 01",
+    "city": "Ganja",
+    "tier": "Silver",
+    "profile": {
+      "age_group": "30-44",
+      "loyalty_years": 2
+    }
+  },
+  {
+    "customer_id": "CUST-002",
+    "name": "Customer 02",
+    "city": "Sumqayit",
+    "tier": "Gold",
+    "profile": {
+      "age_group": "45-60",
+      "loyalty_years": 3
+    }
+  },
+  {
+    "customer_id": "CUST-003",
+    "name": "Customer 03",
+    "city": "Sheki",
+    "tier": "Bronze",
+    "profile": {
+      "age_group": "18-29",
+      "loyalty_years": 4
+    }
+  },
+  {
+    "customer_id": "CUST-004",
+    "name": "Customer 04",
+    "city": "Lankaran",
+    "tier": "Silver",
+    "profile": {
+      "age_group": "30-44",
+      "loyalty_years": 5
+    }
+  },
+  {
+    "customer_id": "CUST-005",
+    "name": "Customer 05",
+    "city": "Baku",
+    "tier": "Gold",
+    "profile": {
+      "age_group": "45-60",
+      "loyalty_years": 6
+    }
+  },
+  {
+    "customer_id": "CUST-006",
+    "name": "Customer 06",
+    "city": "Ganja",
+    "tier": "Bronze",
+    "profile": {
+      "age_group": "18-29",
+      "loyalty_years": 1
+    }
+  },
+  {
+    "customer_id": "CUST-007",
+    "name": "Customer 07",
+    "city": "Sumqayit",
+    "tier": "Silver",
+    "profile": {
+      "age_group": "30-44",
+      "loyalty_years": 2
+    }
+  },
+  {
+    "customer_id": "CUST-008",
+    "name": "Customer 08",
+    "city": "Sheki",
+    "tier": "Gold",
+    "profile": {
+      "age_group": "45-60",
+      "loyalty_years": 3
+    }
+  },
+  {
+    "customer_id": "CUST-009",
+    "name": "Customer 09",
+    "city": "Lankaran",
+    "tier": "Bronze",
+    "profile": {
+      "age_group": "18-29",
+      "loyalty_years": 4
+    }
+  },
+  {
+    "customer_id": "CUST-010",
+    "name": "Customer 10",
+    "city": "Baku",
+    "tier": "Silver",
+    "profile": {
+      "age_group": "30-44",
+      "loyalty_years": 5
+    }
+  },
+  {
+    "customer_id": "CUST-011",
+    "name": "Customer 11",
+    "city": "Ganja",
+    "tier": "Gold",
+    "profile": {
+      "age_group": "45-60",
+      "loyalty_years": 6
+    }
+  },
+  {
+    "customer_id": "CUST-012",
+    "name": "Customer 12",
+    "city": "Sumqayit",
+    "tier": "Bronze",
+    "profile": {
+      "age_group": "18-29",
+      "loyalty_years": 1
+    }
+  },
+  {
+    "customer_id": "CUST-013",
+    "name": "Customer 13",
+    "city": "Sheki",
+    "tier": "Silver",
+    "profile": {
+      "age_group": "30-44",
+      "loyalty_years": 2
+    }
+  },
+  {
+    "customer_id": "CUST-014",
+    "name": "Customer 14",
+    "city": "Lankaran",
+    "tier": "Gold",
+    "profile": {
+      "age_group": "45-60",
+      "loyalty_years": 3
+    }
+  },
+  {
+    "customer_id": "CUST-015",
+    "name": "Customer 15",
+    "city": "Baku",
+    "tier": "Bronze",
+    "profile": {
+      "age_group": "18-29",
+      "loyalty_years": 4
+    }
+  },
+  {
+    "customer_id": "CUST-016",
+    "name": "Customer 16",
+    "city": "Ganja",
+    "tier": "Silver",
+    "profile": {
+      "age_group": "30-44",
+      "loyalty_years": 5
+    }
+  },
+  {
+    "customer_id": "CUST-017",
+    "name": "Customer 17",
+    "city": "Sumqayit",
+    "tier": "Gold",
+    "profile": {
+      "age_group": "45-60",
+      "loyalty_years": 6
+    }
+  },
+  {
+    "customer_id": "CUST-018",
+    "name": "Customer 18",
+    "city": "Sheki",
+    "tier": "Bronze",
+    "profile": {
+      "age_group": "18-29",
+      "loyalty_years": 1
+    }
+  },
+  {
+    "customer_id": "CUST-019",
+    "name": "Customer 19",
+    "city": "Lankaran",
+    "tier": "Silver",
+    "profile": {
+      "age_group": "30-44",
+      "loyalty_years": 2
+    }
+  },
+  {
+    "customer_id": "CUST-020",
+    "name": "Customer 20",
+    "city": "Baku",
+    "tier": "Gold",
+    "profile": {
+      "age_group": "45-60",
+      "loyalty_years": 3
+    }
+  }
+]

@@ -1,0 +1,41 @@
+# RetailPulse POS Export (Q2)
+# Columns contain intentional NA sentinels: N/A and -
+order_id,order_date,region,branch,customer_id,sku,category,quantity,unit_price,discount,tags,notes
+ORD-2001,2024-05-14, north! ,North-B,CUST-003,  SKU-1018_old , Home? ,9,401.23,0.2,Promo|Online|VIP,N/A
+ORD-2002,2024-05-21,East,East-A,CUST-003,SKU-1018,Home,1,50.14,0.2,Online|VIP,Order ORD-2002 via east-a
+ORD-2003,2024-06-01,West,West-A,CUST-003,SKU-1005,Electronics,120,177.88,0.25,Online|Standard,Order ORD-2003 via west-a
+ORD-2004,2024-06-08,South,South-A,CUST-018,SKU-1042,Sports,7,76.03,0.1,Online|Standard,Order ORD-2004 via south-a
+ORD-2005,2024-05-26,North,North-B,CUST-001,SKU-1001,Electronics,6,N/A,0.2,Online|Standard,Order ORD-2005 via north-b
+ORD-2006,2024-06-26,East,East-A,CUST-018,SKU-1001,Electronics,8,385.3,0.05,Promo|Online|VIP,N/A
+ORD-2007,2024-04-20,North,North-B,CUST-014,  SKU-1042_old ,Sports,3,155.2,N/A,Online|Standard,Order ORD-2007 via north-b
+ORD-2008,2024-05-23, east! ,East-A,CUST-019,SKU-1001,Electronics,10,237.06,0.2,Online|Standard,Order ORD-2008 via east-a
+ORD-2009,2024-05-22,North,North-B,CUST-010,SKU-1042, Sports? ,6,234.83,0.2,Promo|Online|VIP,Order ORD-2009 via north-b
+ORD-2010,2024-04-28,West,West-A,CUST-012,SKU-1025,Home,-,54.14,0.2,Promo|InStore,Order ORD-2010 via west-a
+ORD-2011,2024-05-15,East,East-A,CUST-008,SKU-1018,Home,2,226.52,0.25,InStore|Clearance,N/A
+ORD-2012,2024-04-24,East,East-A,CUST-019,SKU-1018,Home,10,-250.0,0.2,Online|Standard,Order ORD-2012 via east-a
+ORD-2013,2024-04-23,East,East-A,CUST-009,  SKU-1018_old ,Home,5,43.28,0.05,Promo|Online|VIP,Order ORD-2013 via east-a
+ORD-2014,2024-06-02,West,West-A,CUST-016,SKU-1001,Electronics,8,393.85,0.0,Online|VIP,Order ORD-2014 via west-a
+ORD-2015,2024-06-05, south! ,South-A,CUST-003,SKU-1018,Home,10,162.39,0.2,Promo|Online|VIP,Order ORD-2015 via south-a
+ORD-2016,2024-04-14,West,West-A,CUST-005,SKU-1001,Electronics,4,N/A,0.05,Online|Standard,N/A
+ORD-2017,2024-04-07,West,West-A,CUST-001,SKU-1042, Sports? ,5,179.4,0.05,Online|VIP,Order ORD-2017 via west-a
+ORD-2018,2024-05-20,East,East-A,CUST-010,SKU-1005,Electronics,3,221.25,0.0,Online|VIP,Order ORD-2018 via east-a
+ORD-2019,2024-04-04,West,West-A,CUST-016,  SKU-1005_old ,Electronics,1,366.88,N/A,Promo|InStore,Order ORD-2019 via west-a
+ORD-2020,2024-05-03,West,West-A,CUST-001,SKU-1001,Electronics,3,348.26,0.15,InStore|Clearance,Order ORD-2020 via west-a
+ORD-2021,2024-04-01,West,West-A,CUST-010,SKU-1012,Apparel,2,35.59,0.05,InStore|Clearance,N/A
+ORD-2022,2024-06-17, south! ,South-A,CUST-008,SKU-1025,Home,10,292.65,0.25,Online|Standard,Order ORD-2022 via south-a
+ORD-2023,2024-06-09,East,East-A,CUST-004,SKU-1005,Electronics,-,159.33,0.1,Online|VIP,Order ORD-2023 via east-a
+ORD-2024,2024-04-21,North,North-A,CUST-004,SKU-1005,Electronics,5,320.25,0.1,Promo|Online|VIP,Order ORD-2024 via north-a
+ORD-2025,2024-06-16,West,West-A,CUST-018,  SKU-1001_old , Electronics? ,7,252.22,0.25,Online|VIP,Order ORD-2025 via west-a
+ORD-2026,2024-04-23,North,North-A,CUST-003,SKU-1001,Electronics,1,233.73,0.15,Promo|Online|VIP,N/A
+ORD-2027,2024-05-13,East,East-A,CUST-019,SKU-1001,Electronics,4,24.34,0.0,InStore|Clearance,Order ORD-2027 via east-a
+ORD-2028,2024-04-07,West,West-A,CUST-014,SKU-1018,Home,3,N/A,0.2,Online|VIP,Order ORD-2028 via west-a
+ORD-2029,2024-06-12, north! ,North-B,CUST-004,SKU-1025,Home,7,332.52,0.2,Online|VIP,Order ORD-2029 via north-b
+ORD-2030,2024-05-26,East,East-A,CUST-014,SKU-1005,Electronics,5,314.81,0.2,InStore|Clearance,Order ORD-2030 via east-a
+ORD-2031,2024-06-18,East,East-A,CUST-012,  SKU-1001_old ,Electronics,10,354.79,N/A,Online|VIP,N/A
+ORD-2032,2024-05-07,South,South-A,CUST-013,SKU-1005,Electronics,9,348.74,0.05,Online|Standard,Order ORD-2032 via south-a
+ORD-2033,2024-04-05,South,South-A,CUST-019,SKU-1025, Home? ,1,372.14,0.0,Promo|Online|VIP,Order ORD-2033 via south-a
+ORD-2034,2024-04-04,West,West-A,CUST-006,SKU-1018,Home,3,330.86,0.25,InStore|Clearance,Order ORD-2034 via west-a
+ORD-2035,2024-05-26,East,East-A,CUST-007,SKU-1042,Sports,3,121.47,0.05,Promo|InStore,Order ORD-2035 via east-a
+ORD-2036,2024-05-26, west! ,West-A,CUST-008,SKU-1025,Home,9,317.68,0.1,Online|VIP,N/A
+ORD-2002,2024-05-21,East,East-A,CUST-003,SKU-1018,Home,1,50.14,0.2,Online|VIP,Order ORD-2002 via east-a
+ORD-2011,2024-05-15,East,East-A,CUST-008,SKU-1018,Home,2,226.52,0.25,InStore|Clearance,N/A
