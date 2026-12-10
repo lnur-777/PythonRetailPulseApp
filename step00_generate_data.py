@@ -1,23 +1,37 @@
-"""Step 00: Deterministic offline dirty-data generator for RetailPulse."""
+"""Step 00: Deterministic offline dirty-data generator for RetailPulse.
 
-import json  # NƏ: json modulunu daxil edir | NİYƏ: Step 01-də JSON oxumağı məşq etmək üçün customers.json faylı yaratmaq üçün
-import os  # NƏ: os modulunu daxil edir | NİYƏ: Qovluqları yaratmaq və fayl yollarını platformadan asılı olmadan qurmaq üçün
-import numpy as np  # NƏ: NumPy-ı daxil edir | NİYƏ: Sabit seed ilə təkrarlanan süni satış rəqəmləri yaratmaq üçün
-import pandas as pd  # NƏ: pandas-ı daxil edir | NİYƏ: Hazırlanan sətirləri CSV və çoxvərəqli Excel faylı kimi yazmaq üçün
+BU FAYLIN TAM ZƏNCİRİ (Böyük mənzərə — hər yaratdığımız fayl hansı sonrakı addıma xidmət edir?):
+- `run()` əvvəlcə `np.random.seed(42)` ilə eyni test rəqəmlərini kilidləyir, qovluqları yaradır, sonra 5 generator funksiyasını çağırır:
+  1. `generate_sales_csvs()` -> `_build_quarter_sales()` köməyi ilə `sales_q1.csv`, `sales_q2.csv`, `sales_patch.csv` yaradır
+     (Step 01 oxuyacaq -> Step 03/04 təmizləyəcək -> Step 05 birləşdirəcək -> Step 06/07 hesabat və qrafik çıxaracaq!).
+  2. `generate_returns_text()` -> `returns_broken.txt` yaradır (Step 01-də `PipeDialect` oxuyacaq).
+  3. `generate_customers_json()` -> `customers.json` yaradır (Step 01 oxuyacaq -> Step 05 satışlarla inner merge edəcək).
+  4. `generate_products_excel()` -> `products.xlsx` (`Catalog` + `Suppliers`) yaradır (Step 01 oxuyacaq -> Step 05 satışlarla merge/join edəcək).
+  5. `generate_targets_xml_and_promos_html()` -> `targets.xml` və `promos.html` yaradır (Step 01-də XML və HTML oxumaq üçün).
+"""
 
-RAW_DIR = "data_raw"  # NƏ: Xam data qovluğu | NİYƏ: Bütün giriş test fayllarını bir mərkəzdə toplamaq üçün
+import json  # Aşağıda `generate_customers_json()` içində `customers.json` faylını yazmaq üçün
+import os  # Qovluq yaratmaq, fayl yollarını qurmaq və sonda `data_raw/`-dakı faylları siyahılamaq üçün
+import numpy as np  # `run()`-da `seed(42)` vermək və `_build_quarter_sales()`-da təsadüfi rəqəmlər seçmək üçün
+import pandas as pd  # `_build_quarter_sales()`-da cədvəl qurub CSV və Excel fayllarına yazmaq üçün
+
+# Aşağıdakı bütün 5 generator funksiyası yaratdığı 8 faylı məhz bu `RAW_DIR` qovluğuna yazacaq
+RAW_DIR = "data_raw"
 
 
 def ensure_directories() -> None:
-    """Create required project folders if they do not exist."""
-    # NƏ: Layihənin 4 əsas qovluğunu yaradır | NİYƏ: Sonrakı addımlar fayl yazanda 'qovluq tapılmadı' xətası almasın deyə
+    """ADDIM 1: `run()` heç bir fayl yazmazdan əvvəl bütün layihənin 4 qovluğunu hazırlayır ki,
+    aşağıdakı generatorlar və sonrakı addımlar fayl yazanda 'qovluq tapılmadı' xətası almasın."""
     for folder in ["data_raw", "data_cache", "output", "output/charts"]:
         os.makedirs(folder, exist_ok=True)
 
 
 def _build_quarter_sales(quarter: str, start_id: int, months: list[str]) -> pd.DataFrame:
-    """Create one quarter of messy retail sales records."""
-    # NƏ: Sabit bölgə, filial, SKU, kateqoriya və teq hovuzları qurur | NİYƏ: İnternetsiz (oflayn) real e-ticarət mağazasını simulyasiya etmək üçün
+    """KÖMƏKÇİ: Aşağıdakı `generate_sales_csvs()` bu funksiyanı 2 dəfə (Q1 və Q2 üçün) çağırır.
+    YEKUN MƏQSƏD: Təmiz və çirkli sətirlərdən ibarət 1 rüblük satış cədvəli qurub CSV yazmaq üçün qaytarmaq."""
+
+    # 1. Əsas məlumat hovuzlarını qururuq -> aşağıdakı `for` dövrü hər sifariş sətrini məhz bunlardan seçib dolduracaq.
+    #    Diqqət: `skus` kodları aşağıda `generate_products_excel()`-dəki `Catalog` vərəqi ilə EYNİDİR ki, Step 05-də merge tutsun!
     regions = ["North", "South", "East", "West"]
     branches = {
         "North": ["North-A", "North-B"],
@@ -34,15 +48,19 @@ def _build_quarter_sales(quarter: str, start_id: int, months: list[str]) -> pd.D
         "SKU-1025": "Home",
         "SKU-1042": "Sports",
     }
+    #    `|` ilə ayrılmış teqlər yaradırıq -> Step 04-də `str.get_dummies("|")` məhz bu sütunu böləcək!
     tag_pool = ["Promo|Online|VIP", "Online|Standard", "InStore|Clearance", "Promo|InStore", "Online|VIP"]
 
+    # 2. 36 əsas sifariş sətri yaradıb `rows` siyahısına yığırıq -> dövr bitəndə `pd.DataFrame(rows)`-a çevriləcək.
     rows = []
-    for i in range(36):  # NƏ: 36 sifariş sətri yaradır | NİYƏ: Həm sürətli oxunsun, həm də qruplaşdırma/qrafik üçün kifayət qədər data olsun
+    for i in range(36):
+        # `order_id` nömrələri (ORD-1001..1036, ORD-2001..2036) aşağıda `sales_patch.csv`-dəki açarlarla üst-üstə düşür!
         order_id = f"ORD-{start_id + i}"
         month = np.random.choice(months)
-        day = int(np.random.randint(1, 29))  # NİYƏ 1..28: Fevral ayı daxil bütün aylarda etibarlı tarix alınsın deyə
+        day = int(np.random.randint(1, 29))
         region = str(np.random.choice(regions))
         branch = str(np.random.choice(branches[region]))
+        # `CUST-001..CUST-020` açarları `generate_customers_json()`-dakı 20 müştəri ilə EYNİDİR ki, Step 05-də inner merge işləsin!
         customer_id = f"CUST-{int(np.random.randint(1, 21)):03d}"
         sku = str(np.random.choice(skus))
         category = sku_categories[sku]
@@ -52,27 +70,26 @@ def _build_quarter_sales(quarter: str, start_id: int, months: list[str]) -> pd.D
         tags = str(np.random.choice(tag_pool))
         notes = f"Order {order_id} via {branch.lower()}"
 
-        # NƏ: Bilərəkdən səhv yazılar, boşluq işarələri ('N/A', '-') və '_old' sonluqları əlavə edir
-        # NİYƏ: Real data heç vaxt təmiz olmur; Step 01 (na_values) və Step 04 (regex/təmizləmə) məşq edə bilsin deyə
+        # 3. Hər bir süni "çirk" sonrakı konkret bir addım üçün qoyulur:
         if i % 7 == 0:
-            region = f" {region.lower()}! "
+            region = f" {region.lower()}! "  # -> Step 04-də `.str.strip().str.replace().str.title()` bunu düzəldəcək
         if i % 6 == 0:
-            sku = f"  {sku}_old "
+            sku = f"  {sku}_old "  # -> Step 04 və 05-də `.str.extract(r"(SKU-\d+)")` bunu təmizləyəcək
         if i % 8 == 0:
-            category = f" {category}? "
+            category = f" {category}? "  # -> Step 04-də `.str.replace(r"[!?]", "")` bunu təmizləyəcək
         if i in (4, 15, 27):
-            price = "N/A"
+            price = "N/A"  # -> Step 01-də `na_values=["N/A", "-"]` bunu NaN edəcək, Step 05-də `sales_patch` yamayacaq!
         if i in (9, 22):
-            qty = "-"
+            qty = "-"  # -> Step 01-də NaN olacaq, Step 04-də `Int64` + `fillna` ilə düzələcək
         if i in (6, 18, 30):
-            discount = "N/A"
+            discount = "N/A"  # -> Step 05-də `combine_first()` və Step 04-də `fillna()` bunu dolduracaq
         if i % 5 == 0:
-            notes = "N/A"
+            notes = "N/A"  # -> Step 04-də `fillna("No notes")` -> `replace("Standard order")` bunu düzəldəcək
 
         rows.append(
             {
                 "order_id": order_id,
-                "order_date": f"{month}-{day:02d}",
+                "order_date": f"{month}-{day:02d}",  # -> Step 07-də `.str[:7]` ilə '2024-01' ayı çıxarılacaq!
                 "region": region,
                 "branch": branch,
                 "customer_id": customer_id,
@@ -86,28 +103,35 @@ def _build_quarter_sales(quarter: str, start_id: int, months: list[str]) -> pd.D
             }
         )
 
+    # 4. Siyahını `df` cədvəlinə çevirib kənar dəyərlər (outlier) və 2 təkrar sətir (duplicate) əlavə edirik ->
+    #    Step 04-də outlier capping (`>50`, `<0`, `>1000`) və `drop_duplicates()` məhz bunları tutub düzəldəcək!
     df = pd.DataFrame(rows)
-    # NƏ: Kənar dəyərlər (120, 9999.99, -250.0) və 2 təkrar sətir daxil edir | NİYƏ: Step 04-də outlier məhdudlaşdırmanı və drop_duplicates() metodunu real test etmək üçün
     df.loc[2, "quantity"] = 120
     df.loc[11, "unit_price"] = 9999.99 if quarter == "Q1" else -250.0
     duplicates = df.iloc[[1, 10]].copy()
+    # 5. Hazır rüblük cədvəli `generate_sales_csvs()`-ə qaytarırıq.
     return pd.concat([df, duplicates], ignore_index=True)
 
 
 def generate_sales_csvs(raw_dir: str = RAW_DIR) -> None:
-    """Write sales_q1.csv, sales_q2.csv (with comment headers), and sales_patch.csv."""
+    """ADDIM 2: `_build_quarter_sales()` ilə Q1 və Q2 cədvəllərini alıb `sales_q1.csv`, `sales_q2.csv`
+    və `sales_patch.csv` fayllarını `data_raw/`-a yazır (Step 01, 03, 04, 05-in əsas girişi!)."""
+
+    # 1. Yuxarıdakı köməkçi funksiyadan iki rübün cədvəlini alırıq.
     q1 = _build_quarter_sales("Q1", start_id=1001, months=["2024-01", "2024-02", "2024-03"])
     q2 = _build_quarter_sales("Q2", start_id=2001, months=["2024-04", "2024-05", "2024-06"])
 
-    # NƏ: CSV-lərin əvvəlinə 2 '# ...' şərh sətri yazır | NİYƏ: Step 01-də read_csv(..., skiprows=2) parametrini məşq etmək üçün
+    # 2. Hər iki CSV-nin əvvəlinə 2 `# ...` şərh sətri yazıb altına cədvəli əlavə edirik ->
+    #    Step 01-də `pd.read_csv(..., skiprows=2)` məhz bu 2 sətri atlayıb oxuyacaq!
     for filename, df, label in [("sales_q1.csv", q1, "Q1"), ("sales_q2.csv", q2, "Q2")]:
         path = os.path.join(raw_dir, filename)
-        with open(path, "w", encoding="utf-8", newline="") as handle:  # NİYƏ newline="": Windows-da CSV sətirləri arasında artıq boş sətir yaranmasın deyə
+        with open(path, "w", encoding="utf-8", newline="") as handle:
             handle.write(f"# RetailPulse POS Export ({label})\n")
             handle.write("# Columns contain intentional NA sentinels: N/A and -\n")
             df.to_csv(handle, index=False)
 
-    # NƏ: Qismən üst-üstə düşən yamaq faylı yaradır | NİYƏ: Step 05-də combine_first() ilə boş qiymət/endirimləri yamamağı məşq etmək üçün
+    # 3. Yuxarıda `i in (4, 6, 15, 18, 27)` sətirlərində bilərəkdən "N/A" qoyduğumuz sifarişlər (`ORD-1005`, `ORD-1007` və s.)
+    #    üçün yamaq qiymət/endirim cədvəli yazırıq -> Step 05-də `combine_first()` məhz bu fayldan boşluqları yamayacaq!
     patch_rows = [
         {"order_id": "ORD-1005", "unit_price": 129.50, "discount": 0.10},
         {"order_id": "ORD-1007", "unit_price": 88.00, "discount": 0.05},
@@ -122,8 +146,10 @@ def generate_sales_csvs(raw_dir: str = RAW_DIR) -> None:
 
 
 def generate_returns_text(raw_dir: str = RAW_DIR) -> None:
-    """Write pipe-delimited returns_broken.txt with quotes and messy rows."""
-    # NƏ: '|' ayırıcılı və dırnaq içi '|' olan mətn faylı yaradır | NİYƏ: Step 01-də csv.reader + xüsusi csv.Dialect-in niyə lazım olduğunu görmək üçün
+    """ADDIM 3: `returns_broken.txt` faylını yaradır -> Step 01-dəki `parse_returns_with_dialect()` funksiyası
+    xüsusi `PipeDialect` (delimiter='|') ilə məhz bu faylı oxuyacaq."""
+
+    # 2-ci sətirdə dırnaq içində bilərəkdən '|' qoyuruq ("Wrong size | exchange requested") ki, `PipeDialect`-in gücü görünsün.
     lines = [
         '"return_id"|"order_id"|"reason"|"refund_amount"',
         '"RET-01"|"ORD-1002"|"Damaged box"|"85.50"',
@@ -139,11 +165,13 @@ def generate_returns_text(raw_dir: str = RAW_DIR) -> None:
 
 
 def generate_customers_json(raw_dir: str = RAW_DIR) -> None:
-    """Write nested customer records to customers.json."""
-    # NƏ: İç-içə 'profile' obyektli 20 müştəri JSON-u yazır | NİYƏ: Step 01-də JSON oxumağı və Step 05-də inner merge-i məşq etmək üçün
+    """ADDIM 4: 20 müştəridən ibarət `customers.json` yaradır -> Step 01-də `json.loads` + `pd.read_json` oxuyacaq,
+    sonra Step 05 satışlarla `customer_id` üzrə inner merge edib şəhər və müştəri səviyyəsini əlavə edəcək."""
+
     cities = ["Baku", "Ganja", "Sumqayit", "Sheki", "Lankaran"]
     tiers = ["Bronze", "Silver", "Gold"]
     records = []
+    # `CUST-001`..`CUST-020` siyahısı `_build_quarter_sales()`-dakı müştəri ID-ləri ilə 1-ə-1 uyğunlaşır.
     for i in range(1, 21):
         records.append(
             {
@@ -159,12 +187,14 @@ def generate_customers_json(raw_dir: str = RAW_DIR) -> None:
         )
     path = os.path.join(raw_dir, "customers.json")
     with open(path, "w", encoding="utf-8") as handle:
-        json.dump(records, handle, indent=2)  # NİYƏ indent=2: Faylı açanda insan gözü ilə rahat oxunsun deyə
+        json.dump(records, handle, indent=2)
 
 
 def generate_products_excel(raw_dir: str = RAW_DIR) -> None:
-    """Write products.xlsx with two sheets: Catalog and Suppliers."""
-    # NƏ: 2 vərəqli (Catalog və Suppliers) Excel faylı yaradır | NİYƏ: Step 01-də pd.ExcelFile-ı, Step 05-də isə left merge və .join() metodlarını məşq etmək üçün
+    """ADDIM 5: 2 vərəqli (`Catalog`, `Suppliers`) `products.xlsx` yaradır -> Step 01 `pd.ExcelFile` ilə oxuyacaq,
+    Step 05 isə əvvəl `Catalog`-u `sku` ilə left merge, sonra `Suppliers`-ı `supplier_id` ilə `.join()` edəcək!"""
+
+    # 1. `Catalog` vərəqi: `sku` sütunu satışlarla, `supplier_id` sütunu isə aşağıdakı `Suppliers` vərəqi ilə bağlanır (körpü rolu).
     catalog = pd.DataFrame(
         [
             {"sku": "SKU-1001", "product_name": "Wireless Headphones", "category": "Electronics", "base_cost": 65.0, "supplier_id": "SUP-01"},
@@ -175,6 +205,7 @@ def generate_products_excel(raw_dir: str = RAW_DIR) -> None:
             {"sku": "SKU-1042", "product_name": "Yoga Mat Pro", "category": "Sports", "base_cost": 18.0, "supplier_id": "SUP-02"},
         ]
     )
+    # 2. `Suppliers` vərəqi: Step 05-də indeksə çevrilib `Catalog`-dan gələn `supplier_id` ilə birləşdiriləcək.
     suppliers = pd.DataFrame(
         [
             {"supplier_id": "SUP-01", "supplier_name": "TechSupply Co", "lead_days": 5, "country": "Germany"},
@@ -189,8 +220,10 @@ def generate_products_excel(raw_dir: str = RAW_DIR) -> None:
 
 
 def generate_targets_xml_and_promos_html(raw_dir: str = RAW_DIR) -> None:
-    """Write regional targets.xml and local promo schedule promos.html."""
-    # NƏ: Strukturlu XML faylı yazır | NİYƏ: Step 01-də həm lxml.objectify, həm pd.read_xml üsullarını oflayn yoxlamaq üçün
+    """ADDIM 6: `targets.xml` və `promos.html` yaradır -> Step 01-dəki `load_structured_sources()` funksiyası
+    XML (`lxml.objectify` + `pd.read_xml`) və HTML (`pd.read_html`) oxumağı məhz bu 2 faylda tətbiq edəcək."""
+
+    # 1. 4 bölgə x 2 rüb (8 `<target>` elementi) olan XML faylını yığıb yazırıq.
     xml_lines = ["<targets>"]
     for region, base in [("North", 18000), ("South", 14500), ("East", 16000), ("West", 15000)]:
         for q_idx, quarter in enumerate(["Q1", "Q2"]):
@@ -203,7 +236,7 @@ def generate_targets_xml_and_promos_html(raw_dir: str = RAW_DIR) -> None:
     with open(os.path.join(raw_dir, "targets.xml"), "w", encoding="utf-8") as handle:
         handle.write("\n".join(xml_lines))
 
-    # NƏ: Cədvəlli lokal HTML səhifəsi yazır | NİYƏ: İnternet olmadan Step 01-də pd.read_html() funksiyasını test etmək üçün
+    # 2. İçində `<table>` olan oflayn HTML səhifəsini yazırıq -> Step 01-də `pd.read_html()` bu cədvəli oxuyacaq.
     html_content = """<!DOCTYPE html>
 <html>
 <head><title>RetailPulse Promo Schedule</title></head>
@@ -228,9 +261,12 @@ def generate_targets_xml_and_promos_html(raw_dir: str = RAW_DIR) -> None:
 
 
 def run(context: dict | None = None) -> dict:
-    """Generate all deterministic offline raw files in data_raw/."""
-    # NƏ: Təsadüfi generatoru 42 rəqəminə kilidləyir | NİYƏ: Proqramı hər dəfə işlədəndə tam eyni test rəqəmləri yaransın və nəticələr müqayisə oluna bilsin (reproducibility)
+    """ORCHESTRATOR: `main.py`-ın ən birinci çağırdığı funksiya.
+    Bütün 8 xam faylı `data_raw/`-a yazıb hazır edir ki, sonrakı bütün addımlar (Step 01–07) işləyə bilsin!"""
+
+    # 1. Təsadüfi generatoru 42-yə kilidləyirik ki, hər icrada eyni fayllar və eyni nəticələr alınsın.
     np.random.seed(42)
+    # 2. Əvvəl qovluqları yaradır, sonra 5 generator funksiyasını ard-arda çağırıb 8 faylı diskə yazırıq.
     ensure_directories()
     generate_sales_csvs(RAW_DIR)
     generate_returns_text(RAW_DIR)
@@ -238,6 +274,7 @@ def run(context: dict | None = None) -> dict:
     generate_products_excel(RAW_DIR)
     generate_targets_xml_and_promos_html(RAW_DIR)
 
+    # 3. Yaranan 8 faylın siyahısını çap edib `context["raw_files"]` kimi `main.py`-a qaytarırıq.
     files = sorted(os.listdir(RAW_DIR))
     print(f"[Step 00] Generated {len(files)} offline files in {RAW_DIR}/: {', '.join(files)}")
     result = {} if context is None else context
@@ -245,5 +282,5 @@ def run(context: dict | None = None) -> dict:
     return result
 
 
-if __name__ == "__main__":  # NİYƏ: Yalnız fayl birbaşa açıldıqda işləsin deyə
+if __name__ == "__main__":
     run()
